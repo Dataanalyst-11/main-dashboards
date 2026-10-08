@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Branch and Telesale Performance </title>
+<title>Branch and Telesale Performance</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
@@ -44,57 +44,57 @@
   }
 
   table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  font-size: 24px;
-}
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 24px;
+  }
 
-thead th {
-  position: sticky;
-  top: 0;
-  background: #1e293b;
-  color: #93c5fd;
-  text-transform: uppercase;
-  font-size: 15px;
-  z-index: 2;
-}
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #1e293b;
+    color: #93c5fd;
+    text-transform: uppercase;
+    font-size: 15px;
+    z-index: 2;
+  }
 
-th,
-td {
-  padding: 14px;
-  border-bottom: 1px solid #334155;
-  text-align: left;
-  vertical-align: middle;
-}
+  th,
+  td {
+    padding: 14px;
+    border-bottom: 1px solid #334155;
+    text-align: left;
+    vertical-align: middle;
+  }
 
-th:nth-child(1),
-td:nth-child(1) {
-  width: 70px;
-  text-align: center;
-}
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 70px;
+    text-align: center;
+  }
 
-th:nth-child(2),
-td:nth-child(2) {
-  width: 35%;
-}
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 35%;
+  }
 
-th:nth-child(3),
-td:nth-child(3) {
-  width: 25%;
-}
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 25%;
+  }
 
-th:nth-child(4),
-td:nth-child(4) {
-  width: 20%;
-  text-align: center;
-}
+  th:nth-child(4),
+  td:nth-child(4) {
+    width: 20%;
+    text-align: center;
+  }
 
-th:nth-child(5),
-td:nth-child(5) {
-  width: 20%;
-  text-align: center;
-}
+  th:nth-child(5),
+  td:nth-child(5) {
+    width: 20%;
+    text-align: center;
+  }
 
   tbody tr:nth-child(even) {
     background: #020617;
@@ -122,32 +122,46 @@ td:nth-child(5) {
     color: #020617;
   }
 
-#branchStats {
+  #branchStats {
     background: #1e293b;
     color: white;
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
     padding: 12px 15px;
     font-size: 22px;
     font-weight: bold;
-    gap: 12px;
-}
+    gap: 30px;
+  }
 
-#branchStats .perf-label {
+  .stat-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #branchStats .perf-label {
     color: #93c5fd;
-    font-size: 16px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 1px;
-}
+  }
 
-#branchStats .perf-value {
+  #branchStats .perf-value {
     font-size: 32px;
-}
+  }
 
-.perf-high { color: #22c55e; }
-.perf-medium { color: #facc15; }
-.perf-low { color: #ef4444; }
+  #branchStats .divider {
+    width: 2px;
+    height: 40px;
+    background: #334155;
+  }
+
+  .perf-high { color: #22c55e; }
+  .perf-medium { color: #facc15; }
+  .perf-low { color: #ef4444; }
 
 </style>
 </head>
@@ -183,14 +197,12 @@ td:nth-child(5) {
 </footer>
 
 <script>
-  // Not a credential — proxy only accepts requests from this site's origin.
-  // The real API token lives ONLY in the Cloudflare worker's secrets.
   window.API_CONFIG = {
     API_URL: "https://dashboard-proxy.mis-philmed01-dpt.workers.dev/pharma/"
   };
 </script>
 
- <script>
+<script>
     let scrollInterval = null;
     let pauseTimeout = null;
 
@@ -208,297 +220,270 @@ td:nth-child(5) {
     let formattedStart = `${pastY}-${pastM}-${pastD}`;
 
     const urlParams = new URLSearchParams(window.location.search);
+    const branchId = urlParams.get("branch") || "";
 
-const branchId = urlParams.get("branch") || "";
+    const branchNames = {
+        "orgbranch-683976e3994a072a600cbd7a": "Head Office",
+        "orgbranch-684558f576bd774c32f00d8e": "Naivasha",
+        "orgbranch-68455bea76bd774c32f031cc": "Kitengela",
+        "orgbranch-68458a4b76bd774c32f10527": "Githurai",
+        "orgbranch-684593b176bd774c32f150c6": "Kawangware Wholesale",
+        "orgbranch-685001107d3c6f75c8c1d42e": "Karatina",
+        "orgbranch-685001217d3c6f75c8c1d491": "Meru",
+        "orgbranch-6850012f7d3c6f75c8c1d4f4": "Busia",
+        "orgbranch-685001387d3c6f75c8c1d557": "Mombasa Wholesale",
+        "orgbranch-685001457d3c6f75c8c1d5ba": "Kisii",
+        "orgbranch-685001557d3c6f75c8c1d61d": "Philton",
+        "orgbranch-6850015d7d3c6f75c8c1d680": "Kitui Wholesale",
+        "orgbranch-685001667d3c6f75c8c1d6e3": "Philmed Malindi",
+        "orgbranch-685001967d3c6f75c8c1d746": "Kericho",
+        "orgbranch-6850019e7d6f75c8c1d7a9": "Nakuru",
+        "orgbranch-685001a77d3c6f75c8c1d80c": "Kisumu",
+        "orgbranch-685001b17d3c6f75c8c1d86f": "Philmed Eldoret",
+        "orgbranch-685001c17d3c6f75c8c1d8d2": "Philmed Thika",
+        "orgbranch-685001ce7d3c6f75c8c1d935": "Voi Branch",
+        "orgbranch-685001e27d3c6f75c8c1d998": "Kendia",
+        "orgbranch-685001f37d3c6f75c8c1d9fb": "Kakamega",
+        "orgbranch-685001ff7d3c6f75c8c1da5e": "Bungoma",
+        "orgbranch-685002097d3c6f75c8c1dac1": "Makindu",
+        "orgbranch-685002137d3c6f75c8c1db4f": "Rongai Wholesale",
+        "orgbranch-685002247d3c6f75c8c1dc25": "Embu",
+        "orgbranch-69df9dc58418a65253e015a6": "Arms Narok Wholesale",
+        "orgbranch-69f7511b83ba28b7dda7ccd1": "Ol Kalou",
+        "orgbranch-6a14177260c3a453acb56ceb": "Nanyuki",
+        "orgbranch-6a8c509e44cec8b9b30ec559": "Wote",
+        "orgbranch-6a840bfb1936a960f8ec3e7a": "Migori"
+        
+    };
 
-const branchNames = {
-    "orgbranch-683976e3994a072a600cbd7a": "Head Office",
-    "orgbranch-684558f576bd774c32f00d8e": "Naivasha",
-    "orgbranch-68455bea76bd774c32f031cc": "Kitengela",
-    "orgbranch-68458a4b76bd774c32f10527": "Githurai",
-    "orgbranch-684593b176bd774c32f150c6": "Kawangware Wholesale",
-    "orgbranch-685001107d3c6f75c8c1d42e": "Karatina",
-    "orgbranch-685001217d3c6f75c8c1d491": "Meru",
-    "orgbranch-6850012f7d3c6f75c8c1d4f4": "Busia",
-    "orgbranch-685001387d3c6f75c8c1d557": "Mombasa Wholesale",
-    "orgbranch-685001457d3c6f75c8c1d5ba": "Kisii",
-    "orgbranch-685001557d3c6f75c8c1d61d": "Philton",
-    "orgbranch-6850015d7d3c6f75c8c1d680": "Kitui Wholesale",
-    "orgbranch-685001667d3c6f75c8c1d6e3": "Philmed Malindi",
-    "orgbranch-685001967d3c6f75c8c1d746": "Kericho",
-    "orgbranch-6850019e7d6f75c8c1d7a9": "Nakuru",
-    "orgbranch-685001a77d3c6f75c8c1d80c": "Kisumu",
-    "orgbranch-685001b17d3c6f75c8c1d86f": "Philmed Eldoret",
-    "orgbranch-685001c17d3c6f75c8c1d8d2": "Philmed Thika",
-    "orgbranch-685001ce7d3c6f75c8c1d935": "Voi Branch",
-    "orgbranch-685001e27d3c6f75c8c1d998": "Kendia",
-    "orgbranch-685001f37d3c6f75c8c1d9fb": "Kakamega",
-    "orgbranch-685001ff7d3c6f75c8c1da5e": "Bungoma",
-    "orgbranch-685002097d3c6f75c8c1dac1": "Makindu",
-    "orgbranch-685002137d3c6f75c8c1db4f": "Rongai Wholesale",
-    "orgbranch-685002247d3c6f75c8c1dc25": "Embu",
-    "orgbranch-69df9dc58418a65253e015a6": "Arms Narok Wholesale",
-    "orgbranch-69f7511b83ba28b7dda7ccd1": "Ol Kalou",
-    "orgbranch-6a14177260c3a453acb56ceb": "Nanyuki"
-  };
+    const displayName = branchId ? (branchNames[branchId] || branchId) : "All Branches";
+    document.querySelector("header").textContent = `Live Telesales Performance — ${displayName}`;
 
-  /*
-   * ── branchTargets REMOVED ─────────────────────────────────
-   * Targets now come from branch-sales-performance-reports
-   * endpoint — no more hardcoded values.
-   */
-
-const displayName = branchId
-    ? (branchNames[branchId] || branchId)
-    : "All Branches";
-
-document.querySelector("header").textContent =
-    `Live Telesales Performance — ${displayName}`;
-
-let BASE_API =
-`${window.API_CONFIG.API_URL}sales-person-performance?pageSize=500&startDate=${formattedEnd}&endDate=${formattedEnd}`;
-
-if (branchId) {
-    BASE_API += `&orgBranchId=${branchId}`;
-}
-
-/* ── Branch performance data store (cached) ──────────────── */
-let branchPerfData = [];
-
-/* ── Match branch by name across the two endpoints ───────── */
-function getBranchPerfByName(name) {
-  if (!name) return null;
-  const normalized = name.toLowerCase().trim();
-  return branchPerfData.find(d =>
-    (d.orgBranchName || "").toLowerCase().trim() === normalized
-  ) || null;
-}
-
-/* ================= AUTO SCROLL ================= */
-function startAutoScroll() {
-  const c = document.getElementById("scrollContainer");
-
-  if (scrollInterval) clearInterval(scrollInterval);
-  if (pauseTimeout) clearTimeout(pauseTimeout);
-
-  if (c.scrollHeight <= c.clientHeight) return;
-
-  let direction = 1;
-  let isPaused = false;
-
-  scrollInterval = setInterval(() => {
-    if (isPaused) return;
-
-    c.scrollTop += direction * 2;
-
-    if (c.scrollTop >= c.scrollHeight - c.clientHeight && direction === 1) {
-      c.scrollTop = c.scrollHeight - c.clientHeight;
-      isPaused = true;
-      pauseTimeout = setTimeout(() => {
-        direction = -1;
-        isPaused = false;
-      }, 5000);
-    }
-
-    if (c.scrollTop <= 0 && direction === -1) {
-      c.scrollTop = 0;
-      isPaused = true;
-      pauseTimeout = setTimeout(() => {
-        direction = 1;
-        isPaused = false;
-      }, 5000);
-    }
-  }, 30);
-}
-
-/* ================= FETCH SALES PERSON ================= */
-async function fetchPage(pageNum) {
-  const response = await fetch(`${BASE_API}&pageNum=${pageNum}`, {
-    headers: {
-     
-      "Content-Type": "application/json"
-    }
-  });
-
-  if (!response.ok) {
-    throw new Error("HTTP " + response.status);
-  }
-
-  return await response.json();
-}
-
-/* ================= FETCH BRANCH PERFORMANCE ================= */
-async function fetchBranchPerformance() {
-  /* No date params — endpoint returns today's data */
-  const url = `${window.API_CONFIG.API_URL}branch-sales-performance-reports`;
-
-  const res = await fetch(url, {
-    headers: {
-      
-      "Content-Type": "application/json"
-    }
-  });
-
-  if (!res.ok) throw new Error("Branch perf HTTP " + res.status);
-  const json = await res.json();
-
-  const dataArr = Array.isArray(json) ? json : (json.data || []);
-  if (dataArr.length > 0) {
-    console.log("%c[Branch Perf Sample]", "color:#ba9305;font-weight:bold", dataArr[0]);
-  }
-
-  return dataArr;
-}
-
-/* ================= LOAD ALL DATA ================= */
-async function loadAllPages() {
-  try {
-    /* Fetch branch perf only if not cached yet */
-    if (branchPerfData.length === 0) {
-      branchPerfData = await fetchBranchPerformance();
-    }
-
-    /* Fetch salesperson data */
-    let allData = [];
-
-    const firstResponse = await fetchPage(0);
-    const pageCount = firstResponse.pageCount || 1;
-    allData.push(...(firstResponse.data || []));
-
-    const promises = [];
-    for (let i = 1; i < pageCount; i++) {
-      promises.push(fetchPage(i));
-    }
-
-    const responses = await Promise.all(promises);
-    responses.forEach(res => {
-      allData.push(...(res.data || []));
-    });
-
-    /*
-     * ── Branch performance from API ────────────────────────
-     * Target, net sales, and % all come from
-     * branch-sales-performance-reports — matched by name.
-     */
-    let branchTarget = 0;
-    let branchNetSales = 0;
-    let branchPerfPct = 0;
-
+    let BASE_API = `${window.API_CONFIG.API_URL}sales-person-performance?pageSize=500&startDate=${formattedEnd}&endDate=${formattedEnd}`;
     if (branchId) {
-      /* Single branch specified in URL */
-      const name = branchNames[branchId] || "";
-      const entry = getBranchPerfByName(name);
-      if (entry) {
-        /*
-         * ⚠️ Update these field names if your API uses
-         * different ones. Check the [Branch Perf Sample]
-         * console log to confirm.
-         */
-        branchTarget   = Number(entry.dailySalesTarget || entry.target || entry.branchTarget || 0);
-        branchNetSales = Number(entry.netDailySales || entry.netSales || entry.branchNetSales || 0);
-        branchPerfPct  = Number(entry.dailySalesScore || entry.performancePercentage || entry.dailyPerformance || 0);
-      } else {
-        console.warn(`[No Match] Branch "${name}" not found in branch performance data.`);
-      }
-    } else {
-      /* All branches — aggregate only branches in our dropdown */
-      for (const id in branchNames) {
-        const name = branchNames[id];
-        const entry = getBranchPerfByName(name);
-        if (entry) {
-          branchTarget   += Number(entry.dailySalesTarget || entry.target || entry.branchTarget || 0);
-          branchNetSales += Number(entry.netDailySales || entry.netSales || entry.branchNetSales || 0);
-        }
-      }
-      branchPerfPct = branchTarget > 0 ? (branchNetSales / branchTarget) * 100 : 0;
+        BASE_API += `&orgBranchId=${branchId}`;
     }
 
-    const perfClass =
-        branchPerfPct >= 80 ? "perf-high" :
-        branchPerfPct >= 50 ? "perf-medium" :
-        "perf-low";
+    let branchPerfData = [];
 
-    document.getElementById("branchStats").innerHTML = `
-        <span class="perf-label">Branch Performance</span>
-        <span class="perf-value ${perfClass}">${branchPerfPct.toFixed(1)}%</span>
-    `;
+    /* ── Special Target & Double Gifting Logic ──────────────── */
+    const ID_KAWANGWARE = "orgbranch-684593b176bd774c32f150c6";
+    const ID_RONGAI = "orgbranch-685002137d3c6f75c8c1db4f";
+    const ID_KITENGEELA = "orgbranch-68455bea76bd774c32f031cc";
+    const ID_KITUI = "orgbranch-6850015d7d3c6f75c8c1d680";
 
-    /* ================= PROCESS ================= */
-    const hiddenSalesPeople = [
-      "Triphonia Wanza",
-      "Maronga Ombaso Benerd",
-      "Dennis Nyabuto Nyaberi"
-    ];
+    function getTargetMultiplier(dateStr, bId) {
+      if (dateStr !== formattedEnd) return 1; // Only apply to today
 
-    const processed = allData
-      .map(d => {
-        let score = d.dailySalesScore;
-        if (typeof score === "string") {
-          score = score.replace("%", "");
+      const dateObj = new Date(dateStr + "T00:00:00");
+      const dayOfWeek = dateObj.getDay();
+
+      function isLastWeekdayOfMonth(date, targetDay) {
+        if (date.getDay() !== targetDay) return false;
+        const lastDayOfMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+        return date.getDate() + 7 > lastDayOfMonth.getDate();
+      }
+
+      if (dayOfWeek === 2 && isLastWeekdayOfMonth(dateObj, 2) && bId === ID_KITUI) return 1.5;
+      if (dayOfWeek === 3 && isLastWeekdayOfMonth(dateObj, 3) && bId === ID_KAWANGWARE) return 1.5;
+      if (dayOfWeek === 5 && isLastWeekdayOfMonth(dateObj, 5) && (bId === ID_KITENGEELA || bId === ID_RONGAI)) return 1.5;
+      if (dayOfWeek === 4 && isLastWeekdayOfMonth(dateObj, 4)) {
+        if (![ID_KITUI, ID_KAWANGWARE, ID_KITENGEELA, ID_RONGAI].includes(bId)) return 1.5;
+      }
+
+      if (dayOfWeek === 1) return 0.7;
+      if (dayOfWeek === 2) return (bId === ID_KAWANGWARE || bId === ID_RONGAI) ? 0.6 : 0.8;
+      if (dayOfWeek === 3) return (bId === ID_KAWANGWARE || bId === ID_RONGAI) ? 0.8 : 0.6;
+      if (dayOfWeek === 4) {
+        if (bId === ID_KITENGEELA || bId === ID_KAWANGWARE || bId === ID_RONGAI) return 0.6;
+        return 0.8;
+      }
+      if (dayOfWeek === 5) {
+        if (bId === ID_KAWANGWARE || bId === ID_RONGAI || bId === ID_KITENGEELA) return 0.8;
+        return 0.6;
+      }
+      if (dayOfWeek === 0) return 0.5;
+      return 1.0;
+    }
+
+    function getBranchPerfByName(name) {
+      if (!name) return null;
+      const normalized = name.toLowerCase().trim();
+      return branchPerfData.find(d => (d.orgBranchName || "").toLowerCase().trim() === normalized) || null;
+    }
+
+    function startAutoScroll() {
+      const c = document.getElementById("scrollContainer");
+      if (scrollInterval) clearInterval(scrollInterval);
+      if (pauseTimeout) clearTimeout(pauseTimeout);
+      if (c.scrollHeight <= c.clientHeight) return;
+
+      let direction = 1;
+      let isPaused = false;
+
+      scrollInterval = setInterval(() => {
+        if (isPaused) return;
+        c.scrollTop += direction * 2;
+
+        if (c.scrollTop >= c.scrollHeight - c.clientHeight && direction === 1) {
+          c.scrollTop = c.scrollHeight - c.clientHeight;
+          isPaused = true;
+          pauseTimeout = setTimeout(() => { direction = -1; isPaused = false; }, 5000);
         }
-        score = Number(score);
-        return { ...d, score };
-      })
-      .filter(d => !isNaN(d.score) && d.score > 0)
-      .filter(d => !hiddenSalesPeople.includes(d.salesPersonName))
-      .sort((a, b) => b.score - a.score);
+        if (c.scrollTop <= 0 && direction === -1) {
+          c.scrollTop = 0;
+          isPaused = true;
+          pauseTimeout = setTimeout(() => { direction = 1; isPaused = false; }, 5000);
+        }
+      }, 30);
+    }
 
-    renderTable(processed);
+    async function fetchPage(pageNum) {
+      const response = await fetch(`${BASE_API}&pageNum=${pageNum}`, { headers: { "Content-Type": "application/json" } });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return await response.json();
+    }
 
-    document.getElementById("lastUpdated").textContent =
-      new Date().toLocaleTimeString();
+    async function fetchBranchPerformance() {
+      const url = `${window.API_CONFIG.API_URL}branch-sales-performance-reports`;
+      const res = await fetch(url, { headers: { "Content-Type": "application/json" } });
+      if (!res.ok) throw new Error("Branch perf HTTP " + res.status);
+      const json = await res.json();
+      return Array.isArray(json) ? json : (json.data || []);
+    }
 
-  } catch (err) {
-    console.error(err);
-    document.getElementById("tableBody").innerHTML =
-      `<tr><td colspan="5">Failed to load data</td></tr>`;
-  }
-}
+    async function loadAllPages() {
+      try {
+        if (branchPerfData.length === 0) branchPerfData = await fetchBranchPerformance();
 
-/* ================= RENDER ================= */
-function renderTable(data) {
-  const tbody = document.getElementById("tableBody");
+        let allData = [];
+        const firstResponse = await fetchPage(0);
+        const pageCount = firstResponse.pageCount || 1;
+        allData.push(...(firstResponse.data || []));
 
-  if (!data.length) {
-    tbody.innerHTML =
-      `<tr><td colspan="5">No sales Data Available</td></tr>`;
-    return;
-  }
+        const promises = [];
+        for (let i = 1; i < pageCount; i++) promises.push(fetchPage(i));
+        const responses = await Promise.all(promises);
+        responses.forEach(res => allData.push(...(res.data || [])));
 
-  tbody.innerHTML = "";
+        /* ── Calculate Raw & Special Target Performance ── */
+        let rawTargetTotal = 0;
+        let specialTargetTotal = 0;
+        let branchNetSales = 0;
 
-  data.forEach((item, index) => {
-    const sales = item.score;
-    const orders = Number(item.totalDaysCustomers || 0);
-    const cls =
-      sales >= 80 ? "high" :
-      sales >= 50 ? "medium" :
-      "low";
+        if (branchId) {
+          const name = branchNames[branchId] || "";
+          const entry = getBranchPerfByName(name);
+          if (entry) {
+            const rawTarget = Number(entry.dailySalesTarget || entry.target || entry.branchTarget || 0);
+            const multiplier = getTargetMultiplier(formattedEnd, branchId);
+            const specialTarget = rawTarget * multiplier;
 
-    tbody.innerHTML += `
-      <tr>
-        <td class="rank">${index + 1}</td>
-        <td>${item.salesPersonName}</td>
-        <td>${item.branchName}</td>
-        <td class="${cls}">
-          ${sales.toFixed(1)}%
-        </td>
-        <td>${orders}</td>
-      </tr>
-    `;
-  });
+            rawTargetTotal = rawTarget;
+            specialTargetTotal = specialTarget;
+            branchNetSales = Number(entry.netDailySales || entry.netSales || entry.branchNetSales || 0);
+          }
+        } else {
+          for (const id in branchNames) {
+            const name = branchNames[id];
+            const entry = getBranchPerfByName(name);
+            if (entry) {
+              const rawTarget = Number(entry.dailySalesTarget || entry.target || entry.branchTarget || 0);
+              const multiplier = getTargetMultiplier(formattedEnd, id);
+              const specialTarget = rawTarget * multiplier;
 
-  document.getElementById("scrollContainer").scrollTop = 0;
-  startAutoScroll();
-}
+              rawTargetTotal += rawTarget;
+              specialTargetTotal += specialTarget;
+              branchNetSales += Number(entry.netDailySales || entry.netSales || entry.branchNetSales || 0);
+            }
+          }
+        }
 
-/* ================= INIT ================= */
-loadAllPages();
-setInterval(() => {
-  /* Clear cache so branch perf refreshes too */
-  branchPerfData = [];
-  loadAllPages();
-}, 120000);
+        const rawPerfPct = rawTargetTotal > 0 ? (branchNetSales / rawTargetTotal) * 100 : 0;
+        const specialPerfPct = specialTargetTotal > 0 ? (branchNetSales / specialTargetTotal) * 100 : 0;
+
+        // Determine if today has a special target applied (multiplier !== 1)
+        const isSpecialDay = (specialTargetTotal !== rawTargetTotal);
+
+        const rawClass = rawPerfPct >= 80 ? "perf-high" : rawPerfPct >= 50 ? "perf-medium" : "perf-low";
+        const specClass = specialPerfPct >= 80 ? "perf-high" : specialPerfPct >= 50 ? "perf-medium" : "perf-low";
+
+        let statsHTML = `
+          <div class="stat-group">
+            <span class="perf-label">Raw Performance</span>
+            <span class="perf-value ${rawClass}">${rawPerfPct.toFixed(1)}%</span>
+          </div>
+        `;
+
+        if (isSpecialDay) {
+          statsHTML += `
+            <div class="divider"></div>
+            <div class="stat-group">
+              <span class="perf-label">Today's Special Target Perf</span>
+              <span class="perf-value ${specClass}">${specialPerfPct.toFixed(1)}%</span>
+            </div>
+          `;
+        }
+
+        document.getElementById("branchStats").innerHTML = statsHTML;
+
+        /* ================= PROCESS TABLE DATA ================= */
+        const hiddenSalesPeople = ["Triphonia Wanza", "Maronga Ombaso Benerd", "Dennis Nyabuto Nyaberi"];
+
+        const processed = allData
+          .map(d => {
+            let score = d.dailySalesScore;
+            if (typeof score === "string") score = score.replace("%", "");
+            score = Number(score);
+            return { ...d, score };
+          })
+          .filter(d => !isNaN(d.score) && d.score > 0)
+          .filter(d => !hiddenSalesPeople.includes(d.salesPersonName))
+          .sort((a, b) => b.score - a.score);
+
+        renderTable(processed);
+        document.getElementById("lastUpdated").textContent = new Date().toLocaleTimeString();
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById("tableBody").innerHTML = `<tr><td colspan="5">Failed to load data</td></tr>`;
+      }
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById("tableBody");
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="5">No sales Data Available</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      data.forEach((item, index) => {
+        const sales = item.score;
+        const orders = Number(item.totalDaysCustomers || 0);
+        const cls = sales >= 80 ? "high" : sales >= 50 ? "medium" : "low";
+
+        tbody.innerHTML += `
+          <tr>
+            <td class="rank">${index + 1}</td>
+            <td>${item.salesPersonName}</td>
+            <td>${item.branchName}</td>
+            <td class="${cls}">${sales.toFixed(1)}%</td>
+            <td>${orders}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("scrollContainer").scrollTop = 0;
+      startAutoScroll();
+    }
+
+    /* ================= INIT ================= */
+    loadAllPages();
+    setInterval(() => {
+      branchPerfData = []; // Clear cache
+      loadAllPages();
+    }, 120000);
 </script>
 
 </body>
