@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -635,7 +636,7 @@ tfoot td:nth-child(2) {
  ************************************************************/
 
 const API_URL =
-"https://script.google.com/macros/s/AKfycbzXeQo3A7tPo8sW3p0ad9ubZRiu8NuV2JxBpAy47kJhp5PAZsWCIdft2k8m53sKSI_f/exec";
+"https://script.google.com/macros/s/AKfycby8EUFQK5cINRE81eFydyJoSirf0Uv57e9x4bCtiXeAahGtBZfIhjEI4EgWJTKjJMwC/exec";
 
 const HEADERS = [
   "Timestamp",
@@ -730,25 +731,40 @@ function loadData() {
 
     finish();
 
-    if (response && !Array.isArray(response)) {
+    // Apps Script returns an object containing success and records.
+    // Validate the response before reading the records array.
+    if (!response || typeof response !== "object") {
+      showError("Google Sheets returned an empty or invalid response.");
+      return;
+    }
 
+    if (response.success !== true) {
       showError(
-        response.error || "Google Sheets returned an invalid response."
+        response.message ||
+        response.error ||
+        "Google Sheets could not return the dashboard data."
       );
-
       return;
-
     }
 
-    if (!Array.isArray(response)) {
-
-      showError("No valid data received.");
-
+    if (!Array.isArray(response.records)) {
+      showError("The Google Sheets response does not contain a valid records array.");
       return;
-
     }
 
-    allData = response.map(record => {
+    // Confirm that the server headers match the dashboard layout.
+    if (
+      Array.isArray(response.headers) &&
+      HEADERS.some((header, index) => response.headers[index] !== header)
+    ) {
+      showError(
+        "The headers returned by Google Sheets do not match the dashboard layout. " +
+        "Check that Form Responses 1 has the expected headers in A1:I1."
+      );
+      return;
+    }
+
+    allData = response.records.map(record => {
 
       const normalized = {};
 
@@ -781,7 +797,9 @@ function loadData() {
 
     $("lastUpdated").textContent =
       "Last refreshed: " +
-      new Date().toLocaleString("en-KE");
+      (response.lastUpdated
+        ? new Date(response.lastUpdated).toLocaleString("en-KE")
+        : new Date().toLocaleString("en-KE"));
 
   };
 
